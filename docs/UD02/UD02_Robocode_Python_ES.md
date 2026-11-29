@@ -159,11 +159,14 @@ El bot necesita un fichero `.json` con la información del bot. Cread `MiBot.jso
 Cread `MiBot.py` con el siguiente contenido:
 
 ```python
+"""MiBot: primer bot de Robocode Tank Royale en Python."""
 import os
 from robocode_tank_royale.bot_api import Bot, BotInfo
 from robocode_tank_royale.bot_api.events import ScannedBotEvent, HitByBulletEvent
 
 class MiBot(Bot):
+    """Bot sencillo: avanza y retrocede girando el cañón, y dispara al ver un enemigo."""
+
     def __init__(self):
         config_path = os.path.join(os.path.dirname(__file__), "MiBot.json")
         super().__init__(BotInfo.from_file(config_path))
@@ -184,6 +187,7 @@ class MiBot(Bot):
         self.turn_right(90 - bearing)
 
 def main():
+    """Crea el bot y lo conecta al servidor."""
     bot = MiBot()
     bot.start()
 
@@ -191,22 +195,26 @@ if __name__ == "__main__":
     main()
 ```
 
+!!! tip "Docstrings"
+    Las cadenas entre triples comillas (`"""..."""`) son *docstrings*: describen qué hace el módulo, la clase o la función. Pylint avisa si faltan (`missing-module-docstring`, `missing-class-docstring`, `missing-function-docstring`): acostumbraos a ponerlas. Los métodos que sobrescriben los de `Bot` (`run`, `on_scanned_bot`...) heredan la docstring de la API y no la necesitan.
+
 !!! tip "VS Code: Pylint/Pylance no encuentran el paquete"
-    Si después de seleccionar el intérprete del venv (`Ctrl+Shift+P` → "Python: Select Interpreter" → `./.venv/bin/python`) los errores persisten, es porque Pylint usa su propio intérprete y Pylance necesita el fichero `.vscode/settings.json`.
+    Si después de seleccionar el intérprete del venv (`Ctrl+Shift+P` → "Python: Select Interpreter" → `./.venv/bin/python`) los errores persisten, es porque Pylance necesita el fichero `.vscode/settings.json`.
 
     Cread la carpeta `.vscode/` dentro de la carpeta de vuestro bot (`/home/ubuntu/robocode/MiBot/`) y añadid el siguiente fichero:
     
     ```json title=".vscode/settings.json"
     {
         "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-        "python.linting.pylintEnabled": false,
-        "python.linting.enabled": false,
-        "python.analysis.autoImportCompletions": true
+        "python.analysis.autoImportCompletions": true,
+        "pylint.args": ["--disable=invalid-name"]
     }
     ```
-    
+
+    `"pylint.args"` desactiva el aviso `invalid-name`: Pylint quiere los nombres de fichero en *snake_case* (`mi_bot.py`), pero Robocode necesita que el fichero se llame igual que el bot y su carpeta (`MiBot.py`).
+
     !!! note ""
-        Si no tenéis Pylint instalado en el venv (solo lo tiene el sistema), VS Code puede ejecutar el Pylint del sistema que no ve los paquetes instalados en el venv. Opciones: (1) desactivar Pylint (`"python.linting.enabled": false`) y confiar solo en Pylance, o (2) instalar Pylint en el venv: `pip install pylint`.
+        Pylint es una extensión aparte de VS Code (**Pylint**, de Microsoft), y las opciones antiguas `python.linting.*` ya no hacen nada. Si no queréis sus avisos, desactivadla con `"pylint.enabled": false` y confiad solo en Pylance.
     
     Los subrayados rojos desaparecerán al recargar la ventana (`Ctrl+Shift+P` → "Developer: Reload Window").
     
