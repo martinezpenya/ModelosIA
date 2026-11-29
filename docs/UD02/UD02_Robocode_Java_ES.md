@@ -92,10 +92,10 @@ Para acelerar el proceso, he preparado un proyecto en IntelliJ con toda la arqui
 
 ### Configuración del servidor (GUI) y el proyecto IntelliJ para ejecutar en local o remoto
 
-El servidor permite conexiones en remoto/local a través de un password que se genera automáticamente la primera vez que lanzas la GUI. Este password lo puedes encontrar/modificar en el archivo `server.properties`, en el ejemplo siguiente la clave de acceso es **CEIABDEPM2025**
+El servidor permite conexiones en remoto/local a través de un password que se genera automáticamente la primera vez que lanzas la GUI. Este password lo puedes encontrar/modificar en el archivo `server.properties`, en el ejemplo siguiente la clave de acceso es **CEIABDEPM2026**
 
 ```sh
-bots-secrets=CEIABDEPM2025
+bots-secrets=CEIABDEPM2026
 [...]
 ```
 
@@ -113,7 +113,7 @@ Ahora solo queda configurar nuestro proyecto de IntelliJ para configurar estas v
 Puedes ver que en el apartado `Environment Variables` tienes el siguiente valor:
 
 ```sh
-SERVER_SECRET=CEIABDEPM2025;SERVER_URL=ws://localhost:7654
+SERVER_SECRET=CEIABDEPM2026;SERVER_URL=ws://localhost:7654
 ```
 
 Como puedes imaginar **SERVER_SECRET** hace referencia a la clave del servidor, y **SERVER_URL** a la dirección del servidor y es donde deberás reemplazar (según el caso) localhost por la IP que te indique el profesor. Así podrás ejecutar tu Bot directamente desde IntelliJ y aparecerá en el Servidor para poder añadirlo a las batallas. 
@@ -287,7 +287,7 @@ Fijar el radar en un enemigo (one on one radar):
 
   Segun el factor:
 
-  - `1.0` - Bloqueo de radar delgado. Debe llamar a scan() para evitar perder el bloqueo. Que Dios te ayude si alguna vez te saltas un turno.
+  - `1.0` - Bloqueo de radar delgado. Debe llamar a `rescan()` para evitar perder el bloqueo. Que Dios te ayude si alguna vez te saltas un turno.
   - `1.9` - El arco del radar comienza amplio y se estrecha lentamente tanto como sea posible mientras se mantiene en el objetivo.
   - `2.0`: el arco del radar recorre un ángulo fijo. El ángulo exacto elegido depende de las posiciones del enemigo y del radar cuando se detecta al enemigo por primera vez. El ángulo se incrementará si es necesario para mantener el bloqueo.
 
@@ -711,7 +711,7 @@ setTurnGunLeft(gunBearingTo(futureX, futureY));
 Por último disparamos nuestro cañon
 
 ```java
-if (getGunTurnRemaining() <= 0 && getGunHeat() == 0) {
+if (Math.abs(getGunTurnRemaining()) <= 0.05 && getGunHeat() == 0) {
 	fire(firePower);
 }
 ```

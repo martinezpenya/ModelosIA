@@ -267,7 +267,7 @@ Para habilitar los secrets:
 
 ```properties
 server-secrets-enabled=true
-bots-secrets=CEIABDEPM202
+bots-secrets=CEIABDEPM2026
 ```
 
 !!! warning "Ubicación ficheros de configuración"
@@ -300,13 +300,13 @@ Si el profesor indica una IP remota, podéis especificarla con `SERVER_URL`:
 === "Linux/macOS"
     ```sh
     export SERVER_URL=ws://192.168.1.100:7654
-    export SERVER_SECRET=CEIABDEPM2025
+    export SERVER_SECRET=CEIABDEPM2026
     python3 MiBot.py
     ```
 === "Windows CMD"
     ```cmd
     set SERVER_URL=ws://192.168.1.100:7654
-    set SERVER_SECRET=CEIABDEPM2025
+    set SERVER_SECRET=CEIABDEPM2026
     python MiBot.py
     ```
 
@@ -328,7 +328,7 @@ Cread la carpeta `.vscode/` dentro del proyecto y el fichero `launch.json`:
             "console": "integratedTerminal",
             "env": {
                 "SERVER_URL": "ws://localhost:7654",
-                "SERVER_SECRET": "CEIABDEPM2025"
+                "SERVER_SECRET": "CEIABDEPM2026"
             }
         }
     ]
@@ -347,14 +347,16 @@ Ahora podéis ejecutar el bot directamente desde VS Code pulsando `F5` o yendo a
 
 ## API de Python: diferencias clave con Java
 
-La API de Python utiliza **snake_case** en lugar de **camelCase**. Aquí tenéis una tabla de correspondencia:
+La API de Python utiliza **snake_case** en lugar de **camelCase**. Además, casi todos los `getX()` de Java, y también muchos `setX(valor)`, son **propiedades** en Python: se leen (`self.speed`) o se asignan (`self.max_speed = 8`) sin paréntesis. Las acciones (girar, avanzar, disparar) siguen siendo métodos. Aquí tenéis una tabla de correspondencia:
 
 | Java | Python |
 |---|---|
 | `setTurnLeft(degrees)` | `set_turn_left(degrees)` |
 | `setForward(dist)` | `set_forward(dist)` |
 | `setTurnRadarLeft(degrees)` | `set_turn_radar_left(degrees)` |
-| `setAdjustRadarForBodyTurn(bool)` | `set_adjust_radar_for_body_turn(bool)` |
+| `setAdjustRadarForBodyTurn(true)` | `self.adjust_radar_for_body_turn = True` (propiedad) |
+| `setMaxSpeed(8)` | `self.max_speed = 8` (propiedad) |
+| `setBodyColor(color)` | `self.body_color = color` (propiedad) |
 | `distanceTo(x, y)` | `distance_to(x, y)` |
 | `bearingTo(x, y)` | `bearing_to(x, y)` |
 | `gunBearingTo(x, y)` | `gun_bearing_to(x, y)` |
@@ -364,7 +366,9 @@ La API de Python utiliza **snake_case** en lugar de **camelCase**. Aquí tenéis
 | `getEnergy()` | `self.energy` (propiedad) |
 | `getTurnRemaining()` | `self.turn_remaining` (propiedad) |
 | `getGunHeat()` | `self.gun_heat` (propiedad) |
-| `isRunning()` | `self.is_running` (propiedad) |
+| `getGunTurnRemaining()` | `self.gun_turn_remaining` (propiedad) |
+| `getArenaWidth()` | `self.arena_width` (propiedad) |
+| `isRunning()` | `self.running` (propiedad) |
 | `onScannedBot(e)` | `on_scanned_bot(self, e)` |
 | `e.getX()` | `e.x` (propiedad) |
 | `e.getY()` | `e.y` (propiedad) |
@@ -374,6 +378,7 @@ La API de Python utiliza **snake_case** en lugar de **camelCase**. Aquí tenéis
 | `Math.min(a, b)` | `min(a, b)` |
 | `Math.cos(angle)` | `math.cos(angle)` |
 | `Math.toRadians(degrees)` | `math.radians(degrees)` |
+| `new Condition("Nombre") { test() {...} }` | `Condition("Nombre", funcion)` |
 
 ## ¿Cómo mejoro mi Bot?
 
@@ -427,46 +432,48 @@ Puntos importantes:
 
 Definimos una condición, y cuando esta se cumple se dispara un evento:
 
-```python
-from robocode_tank_royale.bot_api.events import Condition
-
-class TurnCompleteCondition(Condition):
-    def __init__(self, bot):
-        super().__init__()
-        self.bot = bot
-
-    def test(self):
-        return self.bot.turn_remaining == 0
-```
-
-Podríamos usar esta condición en un fragmento similar a este:
+En Python, `Condition` recibe un **nombre** y una **función** sin parámetros que devuelve `True` o `False`:
 
 ```python
-self.wait_for(TurnCompleteCondition(self))
+from robocode_tank_royale.bot_api.events import Condition, CustomEvent
+
+def run(self):
+    self.add_custom_event(Condition("GiroCompleto", lambda: self.turn_remaining == 0))
+    # ...
+
+def on_custom_event(self, e: CustomEvent):
+    if e.condition.name == "GiroCompleto":
+        # ...
 ```
 
-Podríamos usar funciones lambda de la siguiente manera:
+Cada turno se evalúa la función, y cuando devuelve `True` se llama a `on_custom_event()`.
+
+También podemos **esperar** a que se cumpla una condición, sin crear ningún evento. `wait_for()` recibe directamente la función:
 
 ```python
-self.wait_for(Condition(lambda: self.turn_remaining == 0))
+self.set_turn_right(90)
+self.wait_for(lambda: self.turn_remaining == 0)
 ```
 
-El resultado de los dos fragmentos sería el mismo.
+!!! warning "Cuidado con el orden de los argumentos"
+    El primer argumento de `Condition` es el **nombre**. `Condition(lambda: ...)` crea una condición con nombre y sin función, que nunca se cumple. Pasad siempre el nombre primero, o usad `Condition(callable=lambda: ...)`. Y a `wait_for()` no le paséis un `Condition`, sino la función.
 
 ### Personalizar mi Bot
 
 Podemos establecer colores para el cuerpo, torreta de cañón, el radar, el arco de escaneo y de la bala:
 
 ```python
+from robocode_tank_royale.bot_api import Color
+
 verde = Color.from_rgb(0, 255, 0)
-self.set_body_color(Color.from_rgb(0, 0, 0))
-self.set_turret_color(Color.from_rgb(255, 0, 0))
-self.set_radar_color(Color.from_rgb(255, 0, 0))
-self.set_scan_color(Color.from_rgb(255, 255, 0))
-self.set_bullet_color(Color.from_rgb(255, 255, 255))
+self.body_color = Color.from_rgb(0, 0, 0)
+self.turret_color = Color.from_rgb(255, 0, 0)
+self.radar_color = Color.from_rgb(255, 0, 0)
+self.scan_color = Color.from_rgb(255, 255, 0)
+self.bullet_color = Color.from_hex("FFFFFF")
 ```
 
-Puedes encontrar la lista completa de colores disponibles en la API de Robocode TankRoyale.
+En Python los colores son **propiedades**: se asignan con `=`, no con `set_body_color()`. También hay colores con nombre, como `Color.KHAKI` o `Color.RED`. Puedes encontrar la lista completa en la API de Robocode Tank Royale.
 
 ### Técnicas de escaneo (Radar)
 
@@ -487,12 +494,12 @@ Además también es consciente de sus balas y sabe cuando una bala ha sido dispa
 Configurar correctamente tu Bot con:
 
 ```python
-self.set_adjust_radar_for_body_turn(True)   # True si el radar debe ajustar/compensar el giro del cuerpo;
-                                            # False si el radar gira con el cuerpo (por defecto).
-self.set_adjust_gun_for_body_turn(True)     # True si el cañón debe ajustar/compensar el giro del cuerpo;
-                                            # False si el cañón gira con el cuerpo (por defecto).
-self.set_adjust_radar_for_gun_turn(True)    # True si el radar debe ajustar/compensar el giro del cañón;
-                                            # False si el radar gira con el cañón (por defecto).
+self.adjust_radar_for_body_turn = True   # True si el radar debe ajustar/compensar el giro del cuerpo;
+                                         # False si el radar gira con el cuerpo (por defecto).
+self.adjust_gun_for_body_turn = True     # True si el cañón debe ajustar/compensar el giro del cuerpo;
+                                         # False si el cañón gira con el cuerpo (por defecto).
+self.adjust_radar_for_gun_turn = True    # True si el radar debe ajustar/compensar el giro del cañón;
+                                         # False si el radar gira con el cañón (por defecto).
 ```
 
 Que el radar siempre de vueltas:
@@ -515,7 +522,7 @@ Fijar el radar en un enemigo (one on one radar):
 
   Según el factor:
 
-  - `1.0` - Bloqueo de radar delgado. Debe llamar a scan() para evitar perder el bloqueo. Que Dios te ayude si alguna vez te saltas un turno.
+  - `1.0` - Bloqueo de radar delgado. Debe llamar a `rescan()` para evitar perder el bloqueo. Que Dios te ayude si alguna vez te saltas un turno.
   - `1.9` - El arco del radar comienza amplio y se estrecha lentamente tanto como sea posible mientras se mantiene en el objetivo.
   - `2.0`: el arco del radar recorre un ángulo fijo. El ángulo exacto elegido depende de las posiciones del enemigo y del radar cuando se detecta al enemigo por primera vez. El ángulo se incrementará si es necesario para mantener el bloqueo.
 
@@ -620,7 +627,7 @@ class MiBot(Bot):
         self.ultimo_enemigo_visto = 0
 
     def run(self):
-        while self.is_running:  # type: ignore[attr-defined]  # pylint: disable=no-member
+        while self.running:
             self.do_move()
             self.go()
 
@@ -704,7 +711,7 @@ def run(self):
     # ... resto del bucle ...
 ```
 
-Necesitamos hacer override del método `test()` para devolver un valor booleano cuando ocurra nuestro evento personalizado.
+La función (aquí una `lambda`) hace el papel del método `test()` de Java: devuelve `True` cuando queremos que se dispare nuestro evento personalizado.
 
 **Gestionar el evento personalizado**
 
@@ -726,7 +733,7 @@ def on_custom_event(self, e: CustomEvent):
     if e.condition.name == "TooCloseToWalls":
         if self.too_close_to_wall <= 0:
             self.too_close_to_wall += self.wall_margin
-            self.set_max_speed(0)
+            self.max_speed = 0
 ```
 
 **Manejo de los dos modos**
@@ -740,7 +747,7 @@ def do_move(self):
     if self.too_close_to_wall > 0:
         self.too_close_to_wall -= 1
     if self.speed == 0:
-        self.set_max_speed(8)
+        self.max_speed = 8
         self.move_direction *= -1
         self.set_forward(1000 * self.move_direction)
 ```
@@ -787,7 +794,7 @@ Los detalles se dejan (como siempre) como ejercicio para el alumnado.
 
 #### Técnicas básicas
 
-- Separa el movimiento del cañón del movimiento del Bot (`set_adjust_gun_for_body_turn`)
+- Separa el movimiento del cañón del movimiento del Bot (`self.adjust_gun_for_body_turn = True`)
 - Técnica de apuntado básica: `set_turn_gun_left` o `set_turn_gun_right` junto con `gun_bearing_to`
 
 #### Fórmula de cálculo de potencia de fuego
@@ -893,9 +900,12 @@ self.set_turn_gun_left(self.gun_bearing_to(future_x, future_y))
 Por último disparamos nuestro cañón:
 
 ```python
-if self.gun_turn_remaining <= 0 and self.gun_heat == 0:
+if abs(self.gun_turn_remaining) <= 0.05 and self.gun_heat == 0:
     self.fire(fire_power)
 ```
+
+!!! warning "Usad el valor absoluto"
+    `gun_turn_remaining` es **negativo** cuando el cañón aún tiene que girar a la derecha. Con `self.gun_turn_remaining <= 0` el bot dispararía sin haber terminado de apuntar. Por eso se compara `abs(...)` con una tolerancia pequeña.
 
 #### Mejor aún...!
 
