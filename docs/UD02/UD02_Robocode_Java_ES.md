@@ -711,7 +711,7 @@ setTurnGunLeft(gunBearingTo(futureX, futureY));
 Por último disparamos nuestro cañon
 
 ```java
-if (Math.abs(getGunTurnRemaining()) <= 0.05 && getGunHeat() == 0) {
+if (getGunTurnRemaining() <= 0 && getGunHeat() == 0) {
 	fire(firePower);
 }
 ```

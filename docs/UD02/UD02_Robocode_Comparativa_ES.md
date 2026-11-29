@@ -125,7 +125,7 @@ RCTR v0.34.0 introdujo la API multilingüe. El proyecto Robocode nació en Java,
         double futureY = e.getY() + (deltaY * time);
     
         setTurnGunLeft(gunBearingTo(futureX, futureY));
-        if (Math.abs(getGunTurnRemaining()) <= 0.05 && getGunHeat() == 0) {
+        if (getGunTurnRemaining() <= 0 && getGunHeat() == 0) {
             fire(firePower);
         }
     }
@@ -147,7 +147,7 @@ RCTR v0.34.0 introdujo la API multilingüe. El proyecto Robocode nació en Java,
         future_y = e.y + (delta_y * time)
     
         self.set_turn_gun_left(self.gun_bearing_to(future_x, future_y))
-        if abs(self.gun_turn_remaining) <= 0.05 and self.gun_heat == 0:
+        if self.gun_turn_remaining <= 0 and self.gun_heat == 0:
             self.fire(fire_power)
     ```
 

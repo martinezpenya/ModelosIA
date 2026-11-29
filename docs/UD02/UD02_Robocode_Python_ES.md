@@ -900,12 +900,9 @@ self.set_turn_gun_left(self.gun_bearing_to(future_x, future_y))
 Por último disparamos nuestro cañón:
 
 ```python
-if abs(self.gun_turn_remaining) <= 0.05 and self.gun_heat == 0:
+if self.gun_turn_remaining <= 0 and self.gun_heat == 0:
     self.fire(fire_power)
 ```
-
-!!! warning "Usad el valor absoluto"
-    `gun_turn_remaining` es **negativo** cuando el cañón aún tiene que girar a la derecha. Con `self.gun_turn_remaining <= 0` el bot dispararía sin haber terminado de apuntar. Por eso se compara `abs(...)` con una tolerancia pequeña.
 
 #### Mejor aún...!
 
