@@ -341,7 +341,7 @@ A*(inicio, es_objetivo, h):
 |---|---|---|---|
 | Datos | Etiquetados (ground truth) | Sin etiquetas | Estados, acciones, recompensas |
 | Objetivo | Predecir la salida correcta | Descubrir patrones | Maximizar recompensa acumulada |
-| Tareas | Clasificación, regresión | Clustering, asociación, reducción de dim. | Control, juegos, robótica |
+| Tareas | Clasificación, regresión | Clustering, asociación, detección de anomalías, reducción de dim. | Control, juegos, robótica |
 | Ejemplos | Spam, precio de un coche | Segmentación de clientes (k-means) | Robot que aprende a andar, AlphaGo |
 | Algoritmos (scikit-learn) | Regresión logística, SVM, árboles | k-means, DBSCAN, PCA | (fuera del stack estándar) |
 
@@ -430,9 +430,9 @@ ordenan de más simple a más avanzado:
 La IA automatiza **tareas cognitivas** que antes requerían juicio humano:
 
 - **Extracción**: leer documentos (OCR), extraer entidades (NER), capturar datos de facturas.
-- **Clasificación**: spam, incidencias, prioridades. Los **sistemas de reconocimiento de voz**
-  (Google Speech-to-Text, Microsoft Azure Speech Service) son otro caso de automatización de
-  tareas: convierten habla en texto y automatizan la transcripción o los comandos de voz.
+- **Clasificación**: spam, incidencias, prioridades.
+- **Reconocimiento de voz**: convertir habla en texto para automatizar la transcripción o los
+  comandos de voz (Google Speech-to-Text, Microsoft Azure Speech Service).
 - **Generación**: redactar respuestas, resúmenes o informes (IA generativa).
 
 !!! example "Caso con cifra (ilustrativo)"
@@ -511,7 +511,12 @@ función `z = f(x,y)`, más eficiente para control).
 
 ### 7.5 Aplicaciones reales
 
-- **Metro de Sendai (Japón, 1987)**: control difuso de aceleración y frenado.
+Lo que tienen en común casi todas es el **control suave**: un controlador con umbrales fijos
+conmuta de golpe (frena o no frena), mientras que uno difuso **gradúa** la acción según el grado
+de cada regla, y eso se traduce en menos sacudidas, menos desgaste y menos consumo.
+
+- **Metro de Sendai (Japón, 1987)**: control difuso de aceleración y frenado, más suave y con
+  menos consumo que la conducción con umbrales fijos.
 - **Autofocus de Canon**: 12 entradas (claridad y velocidad del objetivo), **13 reglas**, solo
   **1,1 KB** de memoria.
 - **ABS** (frenos): estima el agarre con lógica difusa sobre la temperatura del freno.

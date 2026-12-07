@@ -39,7 +39,7 @@ section {
 ![h:260 center](../assets/cover.png)
 # UD02: Modelos de IA y resolución de problemas
 #### Modelos de Inteligencia Artificial
-###### version: 2026-11-03
+###### version: 2026-12-07
 
 ---
 <!-- footer: d.martinezpena@edu.gva.es -->
@@ -240,7 +240,7 @@ Combina el coste ya recorrido `g(n)` con una **heurística** `h(n)` que estima l
 |---|---|---|---|
 | Datos | Etiquetados | Sin etiquetas | Recompensas |
 | Objetivo | Predecir la salida | Descubrir patrones | Maximizar recompensa |
-| Tareas | Clasificación, regresión | Clustering, reducción de dim. | Control, juegos, robótica |
+| Tareas | Clasificación, regresión | Clustering, detección de anomalías, reducción de dim. | Control, juegos, robótica |
 | Ejemplos | Spam, precio de coche | Segmentar clientes | AlphaGo, robots |
 | Algoritmos | Regresión logística, SVM, árboles | k-means, DBSCAN, PCA | (fuera del stack del curso) |
 
@@ -326,7 +326,8 @@ flowchart TD
 La IA automatiza tareas cognitivas que antes requerían juicio humano:
 
 - **Extracción**: leer documentos (OCR), extraer entidades (NER), capturar datos de facturas.
-- **Clasificación**: spam, incidencias, prioridades, y reconocimiento de voz (habla a texto).
+- **Clasificación**: spam, incidencias, prioridades.
+- **Reconocimiento de voz**: convertir habla en texto (transcripción, comandos de voz).
 - **Generación**: redactar respuestas, resúmenes o informes (IA generativa).
 
 ---
@@ -376,6 +377,8 @@ Dos familias: **Mamdani** (salida difusa defuzzificada, la usa `scikit-fuzzy`) y
 ## Lógica difusa en el mundo real
 
 <!-- El Metro de Sendai es de 1987. El autofocus de Canon usa 12 entradas (claridad y velocidad del objetivo) para sus 13 reglas. Otro caso histórico son los hornos de cemento de Dinamarca (1976) y los aires acondicionados Mitsubishi, que calientan y enfrían 5 veces más rápido con un 24 % menos de consumo. (§7.5 de los apuntes) -->
+
+Frente a un umbral fijo, que conmuta de golpe, el control difuso gradúa la acción: menos sacudidas, desgaste y consumo.
 
 Metro de Sendai (frenado y aceleración) · autofocus de Canon (13 reglas, 1,1 KB) · ABS de los frenos · lavadoras y aires acondicionados.
 
