@@ -262,6 +262,65 @@ Y vuestro bot aparecerá en la lista de bots disponibles en la GUI.
 
 ![Terminal con el bot conectado al servidor](assets/terminal_bot_connected.png)
 
+### Movimientos bloqueantes y no bloqueantes
+
+!!! warning "Atención"
+    Es muy importante que entendáis la diferencia entre movimientos **bloqueantes** y **no bloqueantes** (simultáneos). Lo daremos por sabido en el resto de la unidad.
+
+Casi todas las acciones del bot existen en dos versiones:
+
+| Bloqueante | No bloqueante |
+|---|---|
+| `forward(dist)` | `set_forward(dist)` |
+| `back(dist)` | `set_back(dist)` |
+| `turn_left(grados)` / `turn_right(grados)` | `set_turn_left(grados)` / `set_turn_right(grados)` |
+| `turn_gun_left(grados)` / `turn_gun_right(grados)` | `set_turn_gun_left(grados)` / `set_turn_gun_right(grados)` |
+| `turn_radar_left(grados)` / `turn_radar_right(grados)` | `set_turn_radar_left(grados)` / `set_turn_radar_right(grados)` |
+| `fire(potencia)` | `set_fire(potencia)` |
+
+**Los bloqueantes** ejecutan la acción **y no devuelven el control hasta que la terminan**, lo que puede llevar varios turnos. Mientras tanto, el resto de vuestro código no se ejecuta: hasta que no acaba un movimiento, no empieza el siguiente. Es lo que hace el `MiBot.py` que acabáis de probar: primero avanza, **luego** gira el cañón, **luego** retrocede...
+
+**Los no bloqueantes** (los `set_...`) **no hacen nada todavía**: solo le dicen al bot lo que *queremos* hacer. Las órdenes se acumulan y se envían todas juntas al servidor cuando llamamos a `go()` o a `wait_for()`, y entonces se ejecutan **a la vez** en el mismo turno. Si llamáis dos veces al mismo `set_...` antes de `go()`, cuenta solo la última.
+
+- `go()` envía las órdenes pendientes y termina el turno. Hay que llamarlo **una vez por turno**: si no, el bot pierde el turno (`SkippedTurnEvent`) y el servidor repite lo último que recibió.
+- `wait_for(condicion)` llama a `go()` turno tras turno hasta que la función `condicion` devuelve `True`. Si usáis `wait_for()` no hace falta llamar además a `go()`.
+
+Probad a sustituir el `run()` de `MiBot.py` por este, y comparad los dos bloques comentando uno cada vez:
+
+```python
+def run(self):
+    while self.running:
+        # BLOQUE 1: movimientos bloqueantes.
+        # Hasta que no acaba uno, no empieza el siguiente.
+        self.forward(100)
+        self.turn_gun_right(180)
+        self.back(100)
+        self.turn_gun_left(180)
+
+        # BLOQUE 2: movimientos no bloqueantes.
+        # Le decimos al bot que queremos avanzar 1000 unidades...
+        # self.set_forward(1000)
+        # ...y también girar el cañón 180 grados.
+        # self.set_turn_gun_right(180)
+        # ¡Todavía no se ha movido nada! Solo hemos dicho lo que queremos hacer.
+        # wait_for() empieza la acción: avanza mientras gira el cañón (todo a la vez),
+        # y espera hasta que termine de girar el cañón o de avanzar, lo que pase antes.
+        # self.wait_for(lambda: self.gun_turn_remaining == 0 or self.distance_remaining == 0)
+        # Ahora le pedimos que retroceda y gire el cañón en el otro sentido...
+        # self.set_back(1000)
+        # self.set_turn_gun_left(180)
+        # ...y volvemos a esperar.
+        # self.wait_for(lambda: self.gun_turn_remaining == 0 or self.distance_remaining == 0)
+```
+
+!!! question "¿Qué es mejor?"
+    Pues depende... Los bloqueantes son más fáciles de leer, pero el bot hace una sola cosa cada vez y tarda más en reaccionar. Los no bloqueantes permiten moverse, girar el cañón y mover el radar a la vez, que es lo que hacen los bots competitivos, a cambio de tener que controlar vosotros cuándo termina cada acción.
+
+    Fijaos también en el BLOQUE 2: el cañón tarda pocos turnos en girar 180 grados, así que el bot recorre bastante menos de 1000 unidades antes de cambiar de sentido. ¿Qué pasaría si la condición usase `and` en lugar de `or`?
+
+!!! tip "Sin `wait_for()`"
+    Otra forma habitual es dar las órdenes `set_...` en cada vuelta del bucle y terminar con `self.go()`, decidiendo en cada turno qué hacer según `distance_remaining`, `turn_remaining`, etc. Lo veremos en las técnicas de radar y de movimiento.
+
 ## Configuración del servidor y secrets
 
 ### Secrets del servidor
