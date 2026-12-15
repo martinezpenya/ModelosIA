@@ -694,6 +694,39 @@ CAUSA PROBABLE: Batería descargada
     puntúa: ábrelo para repasarlo antes de `N04`. Es deliberadamente superficial — los sistemas
     expertos se retoman a fondo en la UD05.
 
+**Orden de disparo, prioridad y variables**
+
+- **Orden de la agenda.** `experta` dispara primero la regla activa con mayor `salience` (por
+  defecto, 0). Si varias tienen la misma, usa su estrategia por defecto (en profundidad): va antes
+  la regla activada por el hecho **declarado más recientemente**. El orden en que escribes las
+  reglas en la clase no decide nada.
+- **Variables.** `MATCH.nombre` en el patrón de un hecho recoge su valor y lo pasa a la función
+  como argumento del mismo nombre. Así una regla sirve para cualquier valor, no solo para uno fijo.
+  Para exigir además un valor concreto, se combina con `L(...)`: `Fact(causa=MATCH.c &
+  L("bateria_descargada"))`.
+
+```python
+class DiagnosticoVehiculoV2(DiagnosticoVehiculo):
+    @Rule(Fact(causa=MATCH.c), salience=5)
+    def registrar(self, c):
+        print(f"Registro: causa detectada = {c}")
+
+engine = DiagnosticoVehiculoV2()
+engine.reset()
+engine.run()
+```
+
+**Salida esperada:**
+
+```text
+Iniciando diagnóstico del vehículo...
+Registro: causa detectada = bateria_descargada
+CAUSA PROBABLE: Batería descargada
+```
+
+`registrar` y `resultado` se activan con el mismo hecho (`causa=...`), y `registrar` sale antes por
+su `salience=5`. Con `salience=-5`, el registro saldría después del diagnóstico.
+
 ### 8.6 Sistemas expertos reales
 
 | Sistema | Origen | Qué hacía | Dato relevante |
